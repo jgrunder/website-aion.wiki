@@ -22,7 +22,7 @@ import com.aionemu.gameserver.services.SystemMailService;
 import com.aionemu.gameserver.utils.PacketSendUtility;
 
 /**
- * @author Ferosia
+ * @author Sipherion
  */
 
 public class CmdShop extends BaseCommand {
