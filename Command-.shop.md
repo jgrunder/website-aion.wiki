@@ -81,6 +81,7 @@ public class CmdShop extends BaseCommand {
 						}
 						
 						if (nbMail >= 100) {
+							// "Your mailbox is full, unable to receive WebShop items."
 							PacketSendUtility.sendMessage(player, "[Shop] Votre boite aux lettres est pleine, impossible de recevoir les objets command\u00E9s.");
 							return;
 						}
@@ -97,6 +98,11 @@ public class CmdShop extends BaseCommand {
 						
 						// First of all, check if we can remove the row from database
 						if (removeShopTransaction(transactionId, playerId)) {
+							// Variables creation
+							
+							String yourCommand = "Voici votre commande"; // Here is your command
+							String thankYou = "\nNous vous remercions pour votre achat."; // Thank you for your order
+							
 							// These checks are used to see if there is more than maxStackCount to send
 							// If yes, multiple mails will be send to player
 							if (nb > maxStackCount && maxStackCount != 0 && item != 182400001) {
@@ -111,30 +117,36 @@ public class CmdShop extends BaseCommand {
 										qtySend = qtyLeft;
 									}
 									SystemMailService.getInstance().sendMail(
-											"WebShop", playerName, itemTemplate.getName(), "Voici votre commande (un seul courrier ne suffisait pas pour cette commande ; veuillez v\u00E9rifier vos autres courriers).\nNous vous remercions pour votre achat.", 
-											item, qtySend, 0, true
+											"WebShop", playerName, itemTemplate.getName(), yourCommand + 
+											// One mail was not enough, please check your mails
+											" (un seul courrier ne suffisait pas pour cette commande ; veuillez v\u00E9rifier vos autres courriers)." 
+											+ thankYou, item, qtySend, 0, true
 									);
 								}
 							}
 							else if (item == 182400001) {
-								SystemMailService.getInstance().sendMail("WebShop", playerName, itemTemplate.getName(), "Voici votre commande.\nNous vous remercions pour votre achat.", 0, -1, nb, true);
+								SystemMailService.getInstance().sendMail("WebShop", playerName, itemTemplate.getName(), yourCommand + thankYou, 0, -1, nb, true);
 							}
 							else
-								SystemMailService.getInstance().sendMail("WebShop", playerName, itemTemplate.getName(), "Voici votre commande.\nNous vous remercions pour votre achat.", item, nb, 0, true);
+								SystemMailService.getInstance().sendMail("WebShop", playerName, itemTemplate.getName(), yourCommand + thankYou, item, nb, 0, true);
 						}
 						else {
+							// A database error has occurred. Please contact an Administrator
 							PacketSendUtility.sendMessage(player, "[Shop][Error] Une erreur de base de donn\u00E9es est survenue. Veuillez contacter un adminitrateur.");
 						}
 						
 					}
 					// Inform player that there is no transaction waiting for this character
 					if(count == 0) {
+						// No WebShop order found for <playerName>
 						PacketSendUtility.sendMessage(player, "[Shop] Aucun achat boutique n'est en attente pour " + playerName);
 					}
 					else if (count == 1) {
+						// Your WebShop order for <playerName> has been correctly sent.
 						PacketSendUtility.sendMessage(player, "[Shop] Votre achat effectu\u00E9 pour " + playerName + " a bien \u00E9t\u00E9 r\u00E9cup\u00E9r\u00E9.");
 					}
 					else {
+						// The X WebShop orders for <playerName> have been correctly sent.
 						PacketSendUtility.sendMessage(player, "[Shop] Les " + count + " achats effectu\u00E9s pour " + playerName + " ont bien \u00E9te r\u00E9cup\u00E9r\u00E9s.");
 					}
 				}
@@ -143,8 +155,8 @@ public class CmdShop extends BaseCommand {
 		}
 		// Log error and inform player if there is a database error
 		catch (Exception ex) {
-			log.error("[Shop] Could not catch transaction list for player " + playerId + " from DB: " + ex.getMessage(), ex);
-			PacketSendUtility.sendMessage(player, "[Shop] A database error has occured. Unable to satisfy your request.");
+			log.error("[Shop][Error] Could not catch transaction list for player " + playerId + " from DB: " + ex.getMessage(), ex);
+			PacketSendUtility.sendMessage(player, "[Shop]{Error] A database error has occured. Unable to satisfy your request.");
 			return;
 		}
 	}
@@ -160,7 +172,7 @@ public class CmdShop extends BaseCommand {
 			stmt.close();
 		}
 		catch (Exception e) {
-			log.error("[Shop] Could not delete transaction " + transactionId + " for player " + playerId + " from DB: " + e.getMessage(), e);
+			log.error("[Shop][Error] Could not delete transaction " + transactionId + " for player " + playerId + " from DB: " + e.getMessage(), e);
 			return false;
 		}
 		finally {
@@ -168,6 +180,5 @@ public class CmdShop extends BaseCommand {
 		}
 		return true;
 	}
-	
 }
 ```
